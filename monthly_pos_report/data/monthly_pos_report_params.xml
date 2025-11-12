@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="param_monthly_pos_report_emails" model="ir.config_parameter">
+            <field name="key">monthly_pos_report.emails</field>
+            <field name="value">reports@example.com, ops@example.com</field>
+        </record>
+    </data>
+</odoo>
+
+

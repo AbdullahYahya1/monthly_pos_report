@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_monthly_pos_report_list" model="ir.ui.view">
+            <field name="name">monthly.pos.report.list</field>
+            <field name="model">monthly.pos.report</field>
+            <field name="arch" type="xml">
+                <list string="التقرير الشهري لنقاط البيع">
+                    <field name="name"/>
+                    <field name="year"/>
+                    <field name="month"/>
+                    <field name="use_custom_range"/>
+                    <field name="manual_date_from"/>
+                    <field name="manual_date_to"/>
+                    <field name="pos_config_id"/>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                    <field name="total_orders"/>
+                    <field name="total_cost"/>
+                    <field name="total_sales"/>
+                    <field name="total_profit"/>
+                    <field name="state"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_monthly_pos_report_form" model="ir.ui.view">
+            <field name="name">monthly.pos.report.form</field>
+            <field name="model">monthly.pos.report</field>
+            <field name="arch" type="xml">
+                <form string="التقرير الشهري لنقاط البيع">
+                    <header>
+                        <button name="generate_monthly_report" string="توليد التقرير الشهري" type="object" class="btn-primary"/>
+                        <button name="action_download_excel" string="تنزيل Excel" type="object" class="btn-secondary" 
+                                modifiers='{"invisible": ["|", ["state", "!=", "done"], ["excel_attachment_id", "=", false]]}'/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1><field name="name"/></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="use_custom_range"/>
+                                <field name="manual_date_from" modifiers='{"invisible": [["use_custom_range", "=", false]]}'/>
+                                <field name="manual_date_to" modifiers='{"invisible": [["use_custom_range", "=", false]]}'/>
+                                <field name="year" modifiers='{"invisible": [["use_custom_range", "=", true]]}'/>
+                                <field name="month" modifiers='{"invisible": [["use_custom_range", "=", true]]}'/>
+                                <field name="pos_config_id" placeholder="اختر نقطة البيع (اختياري)"/>
+                                <field name="send_email"/>
+                                <field name="email_partner_ids" widget="many2many_tags" 
+                                       placeholder="اختر المستلمين للبريد الإلكتروني (اختياري)"
+                                       modifiers='{"invisible": [["send_email", "=", false]]}'/>
+                            </group>
+                            <group>
+                                <field name="date_from" readonly="1"/>
+                                <field name="date_to" readonly="1"/>
+                                <field name="total_orders" readonly="1"/>
+                                <field name="total_cost" readonly="1"/>
+                                <field name="total_sales" readonly="1"/>
+                                <field name="total_profit" readonly="1"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="النتائج">
+                                <field name="line_ids" readonly="1">
+                                    <list>
+                                        <field name="pos_name"/>
+                                        <field name="orders_count"/>
+                                        <field name="total_cost"/>
+                                        <field name="total_sales"/>
+                                        <field name="profit"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_monthly_pos_report_search" model="ir.ui.view">
+            <field name="name">monthly.pos.report.search</field>
+            <field name="model">monthly.pos.report</field>
+            <field name="arch" type="xml">
+                <search string="بحث التقرير الشهري">
+                    <field name="name"/>
+                    <field name="year"/>
+                    <field name="month"/>
+                    <field name="use_custom_range"/>
+                    <field name="manual_date_from"/>
+                    <field name="manual_date_to"/>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                    <field name="pos_config_id"/>
+                    <filter string="هذا الشهر" name="this_month" domain="[('year','=', context_today().year), ('month','=', context_today().month)]"/>
+                    <filter string="نطاق مخصص" name="custom_range" domain="[('use_custom_range','=',True)]"/>
+                    <group expand="0" string="تجميع">
+                        <filter string="حسب السنة" name="group_year" context="{'group_by':'year'}"/>
+                        <filter string="حسب نقطة البيع" name="group_pos" context="{'group_by':'pos_config_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_monthly_pos_report" model="ir.actions.act_window">
+            <field name="name">التقرير الشهري لنقاط البيع</field>
+            <field name="res_model">monthly.pos.report</field>
+            <field name="view_mode">list,form</field>
+            <field name="view_id" ref="view_monthly_pos_report_list"/>
+            <field name="search_view_id" ref="view_monthly_pos_report_search"/>
+            <field name="context">{'search_default_this_month': 1}</field>
+        </record>
+
+        <menuitem id="menu_monthly_pos_report_root"
+                  name="التقارير الشهرية"
+                  parent="point_of_sale.menu_point_of_sale"
+                  sequence="25"/>
+
+        <menuitem id="menu_monthly_pos_report"
+                  name="تقرير نقاط البيع الشهري"
+                  parent="menu_monthly_pos_report_root"
+                  action="action_monthly_pos_report"
+                  sequence="10"/>
+    </data>
+    
+</odoo>
+

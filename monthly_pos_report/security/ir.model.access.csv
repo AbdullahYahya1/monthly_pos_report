@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_monthly_pos_report_user,access.monthly.pos.report.user,model_monthly_pos_report,base.group_user,1,1,1,0
+access_monthly_pos_report_line_user,access.monthly.pos.report.line.user,model_monthly_pos_report_line,base.group_user,1,0,0,0
+
